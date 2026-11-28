@@ -3,6 +3,8 @@
 Log spending in a few seconds and see what is left for today. An installable web app
 (phone and laptop) that works offline. Entries live on the device in IndexedDB.
 
+Live at https://kharcha.swarnimstha.com.np
+
 ## Run it
 
 ```sh
@@ -40,6 +42,8 @@ Vercel deploys every push to `main` to production, and every other branch to its
 preview link. `vercel.json` makes the tests part of the build, so a failing test stops a
 deploy. It also lets browsers keep the hashed files in `assets/` for a year.
 
-The app is served from the root of its address (`BASE` in `vite.config.ts`). The browser
-keeps data per address, so if the address ever changes, carry entries over with a backup:
-Settings → Download a backup, then import it at the new address.
+The domain is a CNAME record at Cloudflare (`kharcha` → Vercel, DNS only, not proxied),
+so the address stays the same even if the hosting changes. The app is served from the root
+of its address (`BASE` in `vite.config.ts`). The browser keeps data per address, so if the
+address ever changes, carry entries over with a backup: Settings → Download a backup, then
+import it at the new address.
