@@ -6,11 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
-// GitHub Pages serves this repo at https://sthaswarnim17.github.io/kharcha/, so every URL lives
-// under /kharcha/. On a domain of its own (e.g. kharcha.swarnimstha.com.np) this becomes '/'.
-// Changing it changes the app's address, and the browser keeps data per address: move entries
-// across with Settings → Download a backup, then import it at the new address.
-const BASE = '/kharcha/';
+// Vercel serves the app from the root of its own address. If it ever moves under a sub-path
+// (e.g. user.github.io/kharcha/), set BASE to match. Moving changes the app's address, and the
+// browser keeps data per address: carry entries across with Settings → Download a backup,
+// then import it at the new address.
+const BASE = '/';
 
 export default defineConfig({
   base: BASE,
