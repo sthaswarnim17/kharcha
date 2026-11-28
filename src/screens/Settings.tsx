@@ -134,17 +134,17 @@ function BudgetSection({ settings }: { settings: SettingsValues }) {
         <div className="mt-3 space-y-3">
           <Choice
             name="month"
-            checked={settings.monthMode === 'AD'}
-            onChange={() => void saveSetting('monthMode', 'AD')}
-            title="English calendar month"
-            hint={`This month: ${span(ad)}`}
-          />
-          <Choice
-            name="month"
             checked={settings.monthMode === 'BS'}
             onChange={() => void saveSetting('monthMode', 'BS')}
             title="Nepali calendar month (BS)"
-            hint={`${bs.label}: ${span(bs)}`}
+            hint={`${bs.label}: ${span(bs)}. Dates are picked on a Nepali calendar.`}
+          />
+          <Choice
+            name="month"
+            checked={settings.monthMode === 'AD'}
+            onChange={() => void saveSetting('monthMode', 'AD')}
+            title="English calendar month"
+            hint={`This month: ${span(ad)}. Dates use your phone's own calendar.`}
           />
         </div>
       </fieldset>

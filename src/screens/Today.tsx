@@ -4,7 +4,7 @@ import { EditSheet } from '../components/EditSheet';
 import { EntryRow } from '../components/EntryRow';
 import { ImportPanel } from '../components/ImportPanel';
 import { addEntries, removeEntries } from '../lib/actions';
-import { todayStatus, type TodayStatus } from '../lib/budget';
+import { todayStatus, type MonthMode, type TodayStatus } from '../lib/budget';
 import { dayLabel, formatBS, formatLong, type ISODate } from '../lib/dates';
 import type { Entry } from '../lib/db';
 import { byNewest, useEntries, useSettings, useToday } from '../lib/hooks';
@@ -13,6 +13,7 @@ import { itemStats, quickPicks, suggestions, type ItemStat } from '../lib/items'
 import { num, rs, rsWhole } from '../lib/money';
 import { completeFragment, currentFragment, parseQuickAdd, type ParsedItem } from '../lib/parse';
 import { openInsights } from '../lib/route';
+import { DEFAULT_SETTINGS } from '../lib/settings';
 import { showToast } from '../lib/toast';
 
 export function Today() {
@@ -46,7 +47,13 @@ export function Today() {
 
       {status ? <Hero s={status} patchy={patchy} /> : <div className="h-[13rem]" aria-hidden="true" />}
 
-      <QuickAdd stats={stats} date={date} today={today} onPickDate={(d) => setPicked(d === today ? null : d)} />
+      <QuickAdd
+        stats={stats}
+        date={date}
+        today={today}
+        mode={settings?.monthMode ?? DEFAULT_SETTINGS.monthMode}
+        onPickDate={(d) => setPicked(d === today ? null : d)}
+      />
 
       {entries?.length === 0 && <FirstRun />}
 
@@ -130,11 +137,13 @@ function QuickAdd({
   stats,
   date,
   today,
+  mode,
   onPickDate,
 }: {
   stats: Map<string, ItemStat>;
   date: ISODate;
   today: ISODate;
+  mode: MonthMode;
   onPickDate: (date: ISODate) => void;
 }) {
   const [text, setText] = useState('');
@@ -218,7 +227,7 @@ function QuickAdd({
       </form>
 
       <div className="mt-3">
-        <DayPicker date={date} today={today} onChange={onPickDate} />
+        <DayPicker date={date} today={today} mode={mode} onChange={onPickDate} />
       </div>
 
       {typed.length > 0 ? (

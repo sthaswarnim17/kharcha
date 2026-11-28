@@ -1,12 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Trash, X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CalendarDays, Trash, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { removeEntries, restoreEntries, saveEdit } from '../lib/actions';
 import { CATEGORIES, categoryLabel, normalizeKey, type CategoryId } from '../lib/categories';
-import { formatBS, isISODate } from '../lib/dates';
+import { formatBS, formatLong, isISODate, localISO } from '../lib/dates';
 import { db, type Entry } from '../lib/db';
+import { useSettings } from '../lib/hooks';
+import { DEFAULT_SETTINGS } from '../lib/settings';
 import { num, rs } from '../lib/money';
 import { showToast } from '../lib/toast';
+import { BSCalendarSheet } from './BSCalendar';
 
 /** Edit or delete one entry, in a native modal <dialog> (focus trap and Esc for free). */
 export function EditSheet({ entry, onClose }: { entry: Entry | null; onClose: () => void }) {
@@ -47,6 +50,9 @@ function EditForm({ entry, close }: { entry: Entry; close: () => void }) {
   const [date, setDate] = useState(entry.date);
   const [applyToOthers, setApplyToOthers] = useState(true);
   const [error, setError] = useState('');
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const closeCalendar = useCallback(() => setCalendarOpen(false), []);
+  const mode = useSettings()?.monthMode ?? DEFAULT_SETTINGS.monthMode;
 
   const key = normalizeKey(item);
   const sameItem = useLiveQuery(() => (key ? db.entries.where('key').equals(key).count() : 0), [key]) ?? 0;
@@ -166,8 +172,35 @@ function EditForm({ entry, close }: { entry: Entry; close: () => void }) {
         <label htmlFor="edit-date" className="text-sm font-semibold">
           Date
         </label>
-        <input id="edit-date" type="date" className="field mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
-        <p className="mt-1 min-h-[1.25rem] text-sm text-muted-foreground">{formatBS(date)}</p>
+        {mode === 'BS' ? (
+          <>
+            <button
+              id="edit-date"
+              type="button"
+              className="field mt-1 flex items-center justify-between text-left"
+              onClick={() => setCalendarOpen(true)}
+            >
+              <span>{formatBS(date)}</span>
+              <CalendarDays aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
+            </button>
+            <p className="mt-1 min-h-[1.25rem] text-sm text-muted-foreground">{isISODate(date) ? formatLong(date) : ''}</p>
+            <BSCalendarSheet
+              open={calendarOpen}
+              value={date}
+              today={localISO()}
+              onClose={closeCalendar}
+              onPick={(d) => {
+                setDate(d);
+                setCalendarOpen(false);
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <input id="edit-date" type="date" className="field mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
+            <p className="mt-1 min-h-[1.25rem] text-sm text-muted-foreground">{formatBS(date)}</p>
+          </>
+        )}
       </div>
 
       <p role="alert" className="mt-2 min-h-[1.25rem] text-sm font-semibold">

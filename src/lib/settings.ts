@@ -3,8 +3,8 @@ import type { BudgetSettings } from './budget';
 
 export type Settings = BudgetSettings;
 
-/** Defaults until changed in Settings: the monthly budget, rent kept outside it, AD months. */
-export const DEFAULT_SETTINGS: Settings = { budget: 8200, includeRent: false, monthMode: 'AD' };
+/** Defaults until changed in Settings: the monthly budget, rent kept outside it, Nepali (BS) months. */
+export const DEFAULT_SETTINGS: Settings = { budget: 8200, includeRent: false, monthMode: 'BS' };
 
 const IDS = {
   budget: '#budget',
