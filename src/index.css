@@ -1,0 +1,189 @@
+/* Self-hosted fonts, latin subsets only (the portfolio's files). Instrument Serif has a single
+   400 weight and is only used that way: never font-bold on it, which would fake a bold. */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The portfolio's colour tokens, unchanged, plus `over` for the over-budget mark.
+ *
+ * LIGHT, cream ground: navy 12.6:1 · burgundy 8.4:1 · forest 6.5:1 · slate 6.2:1
+ * DARK,  navy ground:  cream 12.6:1 · beige 8.7:1
+ *
+ * Burgundy is illegible on navy (1.5:1), so `over` is only ever a fill carrying cream text
+ * (8.4:1), in both themes. src/lib/contrast.test.ts re-checks every pair from these values.
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --background: 42 43.6% 92.4%; /* #F4EFE3 cream */
+    --foreground: 216 50.5% 18.2%; /* #172A46 navy */
+    --card: 44 52.4% 95.9%; /* #FAF7EF warm white */
+
+    --primary: 163 32.9% 27.5%; /* #2F5D50 forest */
+    --primary-foreground: 42 43.6% 92.4%;
+
+    --muted-foreground: 208 16.9% 34.9%; /* #4A5A68 slate */
+
+    --border: 41 40.5% 74.3%; /* #D8C7A3 beige, decorative rules only */
+    --input: 40 24.4% 44.1%; /* #8C7A55 taupe, 3.6:1 */
+    --ring: 163 32.9% 27.5%;
+
+    --over: 353 41.6% 31.6%; /* #722F37 burgundy */
+    --over-foreground: 42 43.6% 92.4%;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --background: 215.7 50.5% 18.2%; /* #172A46 navy */
+    --foreground: 42.4 43.6% 92.4%; /* #F4EFE3 cream */
+    --card: 215.1 47.7% 21.8%; /* #1D3352 lifted navy */
+
+    --primary: 40.8 40.5% 74.3%; /* #D8C7A3 beige, fills take navy text */
+    --primary-foreground: 215.7 50.5% 18.2%;
+
+    --muted-foreground: 40.8 40.5% 74.3%; /* beige */
+
+    --border: 216.2 40.3% 28.2%; /* #2B4265 */
+    --input: 216.5 20.8% 52%; /* #6B7F9E, 3.5:1 */
+    --ring: 40.8 40.5% 74.3%;
+
+    --over: 353 41.6% 31.6%; /* burgundy, as a fill only */
+    --over-foreground: 42.4 43.6% 92.4%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Small caps label, as on the portfolio */
+  .label {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  .btn {
+    @apply inline-flex h-11 select-none items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-semibold transition-opacity disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-primary-foreground hover:opacity-90;
+  }
+  .btn-quiet {
+    @apply btn border border-input text-foreground hover:border-foreground;
+  }
+
+  .field {
+    @apply h-12 w-full rounded-lg border border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground;
+  }
+
+  .chip {
+    @apply inline-flex h-10 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-[0.9375rem] text-foreground transition-colors hover:border-foreground;
+  }
+
+  /* The only place burgundy appears: a small filled mark with cream text */
+  .pill-over {
+    @apply inline-flex items-center rounded-full bg-over px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-over-foreground;
+  }
+
+  /* Native <dialog>: a bottom sheet on phones, a centred card from tablet width */
+  .sheet {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 36rem;
+    max-height: 92dvh;
+    padding: 0;
+    border-radius: 1rem 1rem 0 0;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  .sheet::backdrop {
+    background: rgb(23 42 70 / 0.5);
+  }
+  @media (min-width: 768px) {
+    .sheet {
+      margin: auto;
+      border-radius: 1rem;
+    }
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lets long history lists skip rendering months that are off screen */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 40rem;
+  }
+
+  .toast-in {
+    animation: toast-in 0.18s ease-out both;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

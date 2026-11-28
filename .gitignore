@@ -1,0 +1,16 @@
+node_modules
+dist
+dev-dist
+*.local
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Spending data never goes into this repo (it is public on GitHub Pages)
+*.xlsx
+*.xls
+*.csv
+kharcha-backup-*.json
+.env*
