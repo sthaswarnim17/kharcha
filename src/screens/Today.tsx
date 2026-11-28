@@ -2,14 +2,17 @@ import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react';
 import { DayPicker } from '../components/DayPicker';
 import { EditSheet } from '../components/EditSheet';
 import { EntryRow } from '../components/EntryRow';
+import { ImportPanel } from '../components/ImportPanel';
 import { addEntries, removeEntries } from '../lib/actions';
 import { todayStatus, type TodayStatus } from '../lib/budget';
 import { dayLabel, formatBS, formatLong, type ISODate } from '../lib/dates';
 import type { Entry } from '../lib/db';
 import { byNewest, useEntries, useSettings, useToday } from '../lib/hooks';
+import { monthStats, type MonthStat } from '../lib/insights';
 import { itemStats, quickPicks, suggestions, type ItemStat } from '../lib/items';
 import { num, rs, rsWhole } from '../lib/money';
 import { completeFragment, currentFragment, parseQuickAdd, type ParsedItem } from '../lib/parse';
+import { openInsights } from '../lib/route';
 import { showToast } from '../lib/toast';
 
 export function Today() {
@@ -26,6 +29,13 @@ export function Today() {
     () => (entries && settings ? todayStatus(entries, today, settings) : null),
     [entries, settings, today],
   );
+  // A week or more with nothing logged this month (after logging before it) makes what is
+  // left look bigger than it is, so the hero says so.
+  const patchy = useMemo(() => {
+    if (!entries || !settings) return undefined;
+    const current = monthStats(entries, settings, today).find((m) => m.inProgress);
+    return current && current.longestGap > 7 ? current : undefined;
+  }, [entries, settings, today]);
 
   return (
     <>
@@ -34,7 +44,7 @@ export function Today() {
         {formatLong(today)} · {formatBS(today)}
       </p>
 
-      {status ? <Hero s={status} /> : <div className="h-[13rem]" aria-hidden="true" />}
+      {status ? <Hero s={status} patchy={patchy} /> : <div className="h-[13rem]" aria-hidden="true" />}
 
       <QuickAdd stats={stats} date={date} today={today} onPickDate={(d) => setPicked(d === today ? null : d)} />
 
@@ -47,7 +57,7 @@ export function Today() {
   );
 }
 
-function Hero({ s }: { s: TodayStatus }) {
+function Hero({ s, patchy }: { s: TodayStatus; patchy?: MonthStat }) {
   const month = s.period.label.split(' ')[0];
   if (s.budget <= 0) {
     return (
@@ -69,7 +79,7 @@ function Hero({ s }: { s: TodayStatus }) {
 
   return (
     <section aria-label="Budget" className="mt-6">
-      <p className="tnum font-display text-[4.75rem] leading-none tracking-tight">
+      <p className="font-display text-[4.75rem] leading-none tracking-tight">
         <span className="mr-1.5 text-[0.4em] tracking-normal">Rs</span>
         {num(Math.round(big))}
       </p>
@@ -103,6 +113,12 @@ function Hero({ s }: { s: TodayStatus }) {
         {s.outside > 0 && (
           <p className="mt-0.5 text-sm text-muted-foreground">
             Rent &amp; bills {rs(s.outside)} this month, kept outside the budget.
+          </p>
+        )}
+        {patchy && (
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Only {patchy.daysLogged} {patchy.daysLogged === 1 ? 'day' : 'days'} of {month} {patchy.daysLogged === 1 ? 'is' : 'are'}{' '}
+            logged, so what is left may look bigger than it really is.
           </p>
         )}
       </div>
@@ -276,11 +292,10 @@ function FirstRun() {
         Bring in your Excel history
       </h2>
       <p className="mt-1 text-muted-foreground">
-        Import FINANCE.xlsx and your past entries come along, sorted into categories.
+        Import FINANCE.xlsx and your past months come along, sorted into categories and charted in Insights. It stays on
+        this device.
       </p>
-      <a href="#/settings/import" className="btn-quiet mt-4">
-        Import from Excel
-      </a>
+      <ImportPanel buttonLabel="Choose FINANCE.xlsx" afterImport={openInsights} />
     </section>
   );
 }

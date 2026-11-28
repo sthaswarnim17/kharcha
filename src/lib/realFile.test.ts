@@ -4,7 +4,10 @@
 // KHARCHA_XLSX points at the file. KHARCHA_EXPECT='{"rows":…,"total":…}' also asserts the counts.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { localISO } from './dates';
+import type { Entry } from './db';
 import { rowsFromWorkbook } from './importer';
+import { extras, monthStats, overall, topItems, usualFor } from './insights';
 import { readWorkbook } from './xlsx';
 
 const path = process.env.KHARCHA_XLSX;
@@ -23,5 +26,26 @@ describe.skipIf(!path)('your own workbook', () => {
     if (want.rows !== undefined) expect(rows.length).toBe(want.rows);
     if (want.total !== undefined) expect(total).toBeCloseTo(want.total, 2);
     if (want.skipped !== undefined) expect(skipped).toBe(want.skipped);
+  });
+
+  it('gives sensible insights', () => {
+    const { rows } = rowsFromWorkbook(readWorkbook(new Uint8Array(readFileSync(path!))));
+    const entries: Entry[] = rows.map((r, i) => ({ ...r, id: `r${i}`, createdAt: i, updatedAt: i, source: 'xlsx' }));
+    const today = process.env.KHARCHA_TODAY ?? localISO();
+    const settings = { budget: 8200, includeRent: false, monthMode: 'AD' as const };
+    const months = monthStats(entries, settings, today);
+    for (const [i, m] of months.entries()) {
+      const u = usualFor(months, i);
+      console.log(
+        `${m.period.key} counted ${Math.round(m.counted)} outside ${m.outside} logged ${m.daysLogged}/${m.daysElapsed}`,
+        `gap ${m.longestGap} complete ${m.complete} well ${m.wellLogged} usual ${u ? Math.round(u.total) : '-'}`,
+      );
+    }
+    const o = overall(entries, months, settings.budget)!;
+    console.log(JSON.stringify({ ...o, perDay: o.perDay && Math.round(o.perDay) }));
+    console.log('top items all time', JSON.stringify(topItems(entries.filter((e) => e.category !== 'rent'), 5).map((t) => `${t.name}×${t.count}=${t.total}`)));
+    const sep = months.find((m) => m.period.key.endsWith('-09'));
+    if (sep) console.log('extras Sep', JSON.stringify({ ...extras(sep), top: extras(sep)?.top.map((t) => `${t.name}×${t.count}`) }));
+    expect(months.length).toBeGreaterThan(0);
   });
 });

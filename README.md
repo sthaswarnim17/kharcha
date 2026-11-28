@@ -10,7 +10,7 @@ Live at https://kharcha.swarnimstha.com.np
 ```sh
 npm install
 npm run dev       # http://localhost:5180
-npm test          # unit tests, including colour-contrast checks
+npm test          # unit tests, colour-contrast and accessibility (axe-core) checks
 npm run build     # type-check + production build with service worker
 npm run preview   # http://localhost:4180, the built app
 ```
@@ -22,6 +22,11 @@ npm run preview   # http://localhost:4180, the built app
 - `src/lib/parse.ts`: the quick-add box (`eggs 170, jar 60`; the last number is the amount).
 - `src/lib/categories.ts`: categories and the keyword rules that file new items.
 - `src/lib/budget.ts`: "left for today": what is left this month divided by the days left.
+- `src/lib/insights.ts`: what the Insights screen shows: month totals, your usual month,
+  pace, small extras and most-bought items. Months with a week or more unlogged are never
+  compared or projected, because a gap in logging looks like saving.
+- `src/components/charts/`: the month chart, category bars and day calendar, built in plain
+  HTML with no chart library. Each chart has a table view.
 - `src/lib/dates.ts`: AD and BS (Bikram Sambat) dates.
 - `src/lib/xlsx.ts`, `src/lib/importer.ts`: Excel import and JSON backups.
 - `src/lib/db.ts`: the Dexie database. Its keys already follow Dexie Cloud's rules for phone and laptop sync later.

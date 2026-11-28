@@ -2,6 +2,7 @@ import { routeHref, type Route } from '../lib/route';
 
 const LINKS: { route: Route; label: string }[] = [
   { route: 'today', label: 'Today' },
+  { route: 'insights', label: 'Insights' },
   { route: 'history', label: 'History' },
   { route: 'settings', label: 'Settings' },
 ];
